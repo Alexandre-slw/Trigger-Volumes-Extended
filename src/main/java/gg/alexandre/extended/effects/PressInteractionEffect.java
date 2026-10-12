@@ -57,13 +57,7 @@ public class PressInteractionEffect extends TriggerEffect {
         return Math.max(0.0f, hitboxPadding);
     }
 
-    @Override
-    public void setEventType(@Nonnull TriggerEventType eventType) {
-        // Force PRESS to be the default event type
-        if (this.getEventType() == null) {
-            eventType = TriggerEventType.valueOf(DEFAULT_EVENT);
-        }
-
-        super.setEventType(eventType);
+    public PressInteractionEffect() {
+        setEventType(TriggerEventType.register(DEFAULT_EVENT));
     }
 }

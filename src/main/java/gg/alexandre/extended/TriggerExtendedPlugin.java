@@ -1,6 +1,7 @@
 package gg.alexandre.extended;
 
 import com.hypixel.hytale.builtin.triggervolumes.TriggerVolumesPlugin;
+import com.hypixel.hytale.builtin.triggervolumes.effect.TriggerEventType;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.RootInteraction;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
@@ -13,8 +14,6 @@ import gg.alexandre.extended.effects.DestroyOtherVolumeEffect;
 import gg.alexandre.extended.effects.PressInteractionEffect;
 import gg.alexandre.extended.effects.ShapeColorEffect;
 import gg.alexandre.extended.interact.*;
-import gg.alexandre.extended.util.EnumReflectionUtil;
-import sun.misc.Unsafe;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -40,15 +39,9 @@ public class TriggerExtendedPlugin extends JavaPlugin {
         getCommandRegistry().registerCommand(new RunTriggerVolumeCommand());
     }
 
-    private void setupTriggerEvents() {
-        try {
-            Unsafe unsafe = EnumReflectionUtil.getUnsafe();
-            EnumReflectionUtil.addTriggerEvent(unsafe, PRESS_EVENT);
-            EnumReflectionUtil.addTriggerEvent(unsafe, COMMAND_EVENT);
-            EnumReflectionUtil.patchTriggerEffectCodec(unsafe);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Failed to register extended trigger events", e);
-        }
+    static void setupTriggerEvents() {
+        TriggerEventType.register(PRESS_EVENT);
+        TriggerEventType.register(COMMAND_EVENT);
     }
 
     private void setupEffects() {

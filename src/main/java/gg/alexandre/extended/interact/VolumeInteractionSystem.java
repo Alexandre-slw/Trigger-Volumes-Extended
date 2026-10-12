@@ -16,8 +16,6 @@ import com.hypixel.hytale.server.core.modules.entity.EntityModule;
 import com.hypixel.hytale.server.core.modules.entity.component.*;
 import com.hypixel.hytale.server.core.modules.entity.tracker.NetworkId;
 import com.hypixel.hytale.server.core.modules.interaction.Interactions;
-import com.hypixel.hytale.server.core.universe.world.chunk.ChunkFlag;
-import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import gg.alexandre.extended.effects.PressInteractionEffect;
@@ -84,7 +82,7 @@ public class VolumeInteractionSystem extends TickingSystem<EntityStore> {
         Ref<EntityStore> existing = resource.get(volume.getId());
         InteractionGeometry geometry = InteractionGeometry.from(volume, effect.getHitboxPadding());
 
-        if (!isChunkTicking(store, geometry.center)) {
+        if (!isSectionTicking(store, geometry.center)) {
             removeIfPresent(store, resource, volume.getId());
             return;
         }
@@ -224,19 +222,19 @@ public class VolumeInteractionSystem extends TickingSystem<EntityStore> {
         );
     }
 
-    private static boolean isChunkTicking(@Nonnull Store<EntityStore> store, @Nonnull Vector3dc position) {
-        EntityStore entityStore = store.getExternalData();
-
-        ChunkStore chunkStore = entityStore.getWorld().getChunkStore();
-        Ref<ChunkStore> chunkRef = chunkStore.getChunkReference(
-                ChunkUtil.indexChunkFromBlock(position.x(), position.z())
+    static boolean isSectionTicking(@Nonnull Store<EntityStore> store, @Nonnull Vector3dc position) {
+        ChunkStore chunkStore = store.getExternalData().getWorld().getChunkStore();
+        Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReference(
+                ChunkUtil.chunkCoordinate(position.x()),
+                ChunkUtil.chunkCoordinate(position.y()),
+                ChunkUtil.chunkCoordinate(position.z())
         );
-        if (chunkRef == null || !chunkRef.isValid()) {
+        if (sectionRef == null || !sectionRef.isValid()) {
             return false;
         }
 
-        WorldChunk chunk = chunkStore.getStore().getComponent(chunkRef, WorldChunk.getComponentType());
-        return chunk != null && chunk.is(ChunkFlag.TICKING);
+        return !chunkStore.getStore().getArchetype(sectionRef)
+                .contains(ChunkStore.REGISTRY.getNonTickingComponentType());
     }
 
     @Nonnull
