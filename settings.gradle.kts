@@ -8,5 +8,5 @@ plugins {
 
 hytale {
     usePatchline(Patchline.RELEASE.name)
-    useVersion("0.7.0")
+    useVersion("0.8.0")
 }

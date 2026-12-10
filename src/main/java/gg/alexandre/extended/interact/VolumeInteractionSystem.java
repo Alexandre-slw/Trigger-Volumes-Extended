@@ -260,6 +260,7 @@ public class VolumeInteractionSystem extends TickingSystem<EntityStore> {
                 null,
                 null,
                 null,
+                null,
                 Phobia.None,
                 null
         );
